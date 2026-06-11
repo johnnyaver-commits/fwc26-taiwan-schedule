@@ -111,6 +111,12 @@ h1 {
   backdrop-filter: blur(12px);
 }
 
+.score-source {
+  margin: 12px 0 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.92rem;
+}
+
 .clock span,
 .summary .label {
   color: rgba(255, 255, 255, 0.78);
@@ -171,8 +177,9 @@ main {
 .controls {
   margin: 28px 0;
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-columns: 1.5fr 1fr 1fr auto;
   gap: 14px;
+  align-items: end;
 }
 
 label {
@@ -183,7 +190,8 @@ label {
 }
 
 input,
-select {
+select,
+.today-button {
   width: 100%;
   min-height: 46px;
   border: 1px solid var(--line);
@@ -192,6 +200,21 @@ select {
   background: white;
   color: var(--ink);
   font: inherit;
+}
+
+.today-button {
+  width: auto;
+  padding: 0 18px;
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.today-button:hover {
+  background: #263545;
 }
 
 .day {
@@ -256,6 +279,49 @@ select {
   overflow-wrap: anywhere;
 }
 
+.scoreline {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  font-weight: 900;
+}
+
+.scoreline span:first-child {
+  text-align: right;
+}
+
+.scoreline__score {
+  min-width: 76px;
+  text-align: center;
+  color: var(--ink);
+  font-size: 1.45rem;
+}
+
+.match-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.match-status.is-live {
+  color: var(--red);
+}
+
+.match-status.is-live::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--red);
+}
+
 .meta {
   margin: 0;
   color: var(--muted);
@@ -308,6 +374,10 @@ footer {
   .summary,
   .controls {
     grid-template-columns: 1fr;
+  }
+
+  .today-button {
+    width: 100%;
   }
 
   .countdown {

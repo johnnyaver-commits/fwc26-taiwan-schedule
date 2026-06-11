@@ -188,10 +188,13 @@ const scheduleEl = document.querySelector("#schedule");
 const searchInput = document.querySelector("#searchInput");
 const stageFilter = document.querySelector("#stageFilter");
 const dateFilter = document.querySelector("#dateFilter");
+const todayButton = document.querySelector("#todayButton");
 const taiwanClock = document.querySelector("#taiwanClock");
 const nextTitle = document.querySelector("#nextTitle");
 const nextMeta = document.querySelector("#nextMeta");
 const countdown = document.querySelector("#countdown");
+const scoreSource = document.querySelector("#scoreSource");
+let liveScores = new Map();
 
 const populateDateFilter = () => {
   const dates = [...new Map(matches.map((match) => [match.taiwanDateKey, match.taiwanDate])).entries()];
@@ -235,6 +238,57 @@ const getNextMatch = () => {
   return matches.find((match) => match.kickoff > now) ?? matches.at(-1);
 };
 
+const getTodayKey = () =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
+const isTodayInTaiwan = (date) => {
+  const matchDay = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+  return getTodayKey() === matchDay;
+};
+
+const formatElapsed = (value) => {
+  if (/^\d+$/.test(value)) return `${value}'`;
+  if (value === "halftime" || value === "ht") return "中場";
+  if (value === "notstarted") return "未開賽";
+  return value.toUpperCase();
+};
+
+const renderStatus = (score) => {
+  if (!score) return '<span class="match-status">比分待更新</span>';
+  if (score.finished) return '<span class="match-status">完場</span>';
+  if (score.timeElapsed === "notstarted") return '<span class="match-status">未開賽</span>';
+  return `<span class="match-status is-live">${formatElapsed(score.timeElapsed)}</span>`;
+};
+
+const renderScoreline = (match, score) => {
+  if (!score || score.homeScore === null || score.awayScore === null) {
+    return "";
+  }
+
+  const hasStarted = score.finished || score.timeElapsed !== "notstarted";
+  if (!hasStarted && !isTodayInTaiwan(match.kickoff)) {
+    return "";
+  }
+
+  return `
+    <div class="scoreline" aria-label="比分">
+      <span>${match.home}</span>
+      <strong class="scoreline__score">${score.homeScore} - ${score.awayScore}</strong>
+      <span>${match.away}</span>
+    </div>
+  `;
+};
+
 const renderSchedule = () => {
   const filtered = getFilteredMatches();
   const nextMatch = getNextMatch();
@@ -262,16 +316,19 @@ const renderSchedule = () => {
       const article = document.createElement("article");
       article.className = `match${match.id === nextMatch.id ? " is-next" : ""}`;
       const groupText = match.group ? `Group ${match.group}` : stageNames[match.stage];
+      const score = liveScores.get(match.id);
       article.innerHTML = `
         <div class="match__top">
           <span class="badge">Match ${match.id}</span>
           <span class="time">${match.taiwanTime}</span>
         </div>
         <h3 class="teams">${match.home} <span aria-label="對">v</span> ${match.away}</h3>
+        ${renderScoreline(match, score)}
         <p class="meta">${stageNames[match.stage]}${match.group ? ` / ${groupText}` : ""}</p>
         <p class="meta">${match.venue}<br>${match.city}</p>
         <div class="match__bottom">
           <span class="source-time">ET ${match.etDate} ${match.etTime}</span>
+          ${renderStatus(score)}
         </div>
       `;
       grid.append(article);
@@ -286,8 +343,13 @@ const updateClock = () => {
   taiwanClock.textContent = fullFormatter.format(now);
 
   const nextMatch = getNextMatch();
+  const nextScore = liveScores.get(nextMatch.id);
+  const scoreText =
+    nextScore && nextScore.timeElapsed !== "notstarted"
+      ? ` / 比分 ${nextScore.homeScore} - ${nextScore.awayScore}`
+      : "";
   nextTitle.textContent = `Match ${nextMatch.id}: ${nextMatch.home} v ${nextMatch.away}`;
-  nextMeta.textContent = `${dateFormatter.format(nextMatch.kickoff)} ${nextMatch.taiwanTime} / ${nextMatch.venue}, ${nextMatch.city}`;
+  nextMeta.textContent = `${dateFormatter.format(nextMatch.kickoff)} ${nextMatch.taiwanTime}${scoreText} / ${nextMatch.venue}, ${nextMatch.city}`;
 
   const distance = nextMatch.kickoff - now;
   if (distance <= 0) {
@@ -302,12 +364,39 @@ const updateClock = () => {
   countdown.textContent = `${days} 天 ${hours} 小時 ${minutes} 分`;
 };
 
+const loadScores = async () => {
+  try {
+    const response = await fetch(`/api/scores?ts=${Date.now()}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const payload = await response.json();
+    liveScores = new Map(payload.scores.map((score) => [score.id, score]));
+    scoreSource.textContent = `即時比分來源：${payload.source}，更新：${fullFormatter.format(
+      new Date(payload.updatedAt),
+    )}`;
+  } catch (error) {
+    scoreSource.textContent = "即時比分暫時無法更新，保留賽程時間顯示。";
+  } finally {
+    renderSchedule();
+    updateClock();
+  }
+};
+
+const selectToday = () => {
+  const today = getTodayKey();
+  dateFilter.value = [...dateFilter.options].some((option) => option.value === today) ? today : "all";
+  renderSchedule();
+};
+
 populateDateFilter();
 renderSchedule();
 updateClock();
+loadScores();
 setInterval(updateClock, 1000);
+setInterval(loadScores, 30000);
 
 [searchInput, stageFilter, dateFilter].forEach((control) => {
   control.addEventListener("input", renderSchedule);
   control.addEventListener("change", renderSchedule);
 });
+
+todayButton.addEventListener("click", selectToday);

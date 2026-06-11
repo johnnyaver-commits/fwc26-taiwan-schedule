@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="2026 FIFA World Cup 賽程台灣時間表，依台灣日期即時顯示開球時間、倒數、場館與篩選。"
+      content="2026 FIFA World Cup 賽程台灣時間表，依台灣日期即時顯示開球時間、比分、倒數、場館與篩選。"
     />
     <title>2026 世界盃台灣時間賽程</title>
     <link rel="preconnect" href="https://images.unsplash.com" />
@@ -28,12 +28,13 @@
         <p class="eyebrow">即時台灣日期和時間</p>
         <h1>2026 FIFA<br />World Cup<br />台灣時間賽程</h1>
         <p class="lede">
-          依 FIFA 賽程單 Eastern Time 轉換為 Asia/Taipei，完整列出 104 場比賽。
+          依 FIFA 賽程單 Eastern Time 轉換為 Asia/Taipei，完整列出 104 場比賽，並顯示當天即時比分。
         </p>
         <div class="clock" aria-live="polite">
           <span>台灣現在</span>
           <strong id="taiwanClock">--</strong>
         </div>
+        <p class="score-source" id="scoreSource">比分載入中</p>
       </div>
     </header>
 
@@ -71,13 +72,14 @@
             <option value="all">全部日期</option>
           </select>
         </label>
+        <button class="today-button" id="todayButton" type="button">今日比分</button>
       </section>
 
       <section class="schedule" id="schedule" aria-label="台灣時間賽程"></section>
     </main>
 
     <footer>
-      資料來源：FIFA 官方 FWC26 Match Schedule PDF。PDF 註明所有原始時間為 Eastern Time，本站顯示為台灣時間。
+      賽程來源：FIFA 官方 FWC26 Match Schedule PDF。PDF 註明所有原始時間為 Eastern Time，本站顯示為台灣時間。即時比分來源：worldcup26.ir 開源 World Cup 2026 API。
     </footer>
 
     <script src="./app.js"></script>
