@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="2026 FIFA World Cup 賽程台灣時間表，依台灣日期即時顯示開球時間、倒數、場館與篩選。"
+    />
+    <title>2026 世界盃台灣時間賽程</title>
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__media" aria-hidden="true"></div>
+      <nav class="topbar" aria-label="頁首">
+        <strong>FWC26 Taiwan Time</strong>
+        <a
+          href="https://digitalhub.fifa.com/asset/4b5d4417-3343-4732-9cdf-14b6662af407/FWC26-Match-Schedule_English.pdf"
+          target="_blank"
+          rel="noreferrer"
+        >
+          FIFA PDF
+        </a>
+      </nav>
+      <div class="hero__content">
+        <p class="eyebrow">即時台灣日期和時間</p>
+        <h1>2026 FIFA<br />World Cup<br />台灣時間賽程</h1>
+        <p class="lede">
+          依 FIFA 賽程單 Eastern Time 轉換為 Asia/Taipei，完整列出 104 場比賽。
+        </p>
+        <div class="clock" aria-live="polite">
+          <span>台灣現在</span>
+          <strong id="taiwanClock">--</strong>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="summary" aria-label="下一場比賽">
+        <div>
+          <span class="label">下一場</span>
+          <h2 id="nextTitle">載入中</h2>
+          <p id="nextMeta"></p>
+        </div>
+        <div class="countdown" id="countdown">--</div>
+      </section>
+
+      <section class="controls" aria-label="賽程篩選">
+        <label>
+          搜尋
+          <input id="searchInput" type="search" placeholder="球隊、城市、場館、場次" />
+        </label>
+        <label>
+          階段
+          <select id="stageFilter">
+            <option value="all">全部</option>
+            <option value="Group Stage">小組賽</option>
+            <option value="Round of 32">32 強</option>
+            <option value="Round of 16">16 強</option>
+            <option value="Quarter-finals">半準決賽</option>
+            <option value="Semi-finals">準決賽</option>
+            <option value="Third Place">季軍戰</option>
+            <option value="Final">決賽</option>
+          </select>
+        </label>
+        <label>
+          台灣日期
+          <select id="dateFilter">
+            <option value="all">全部日期</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="schedule" id="schedule" aria-label="台灣時間賽程"></section>
+    </main>
+
+    <footer>
+      資料來源：FIFA 官方 FWC26 Match Schedule PDF。PDF 註明所有原始時間為 Eastern Time，本站顯示為台灣時間。
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
